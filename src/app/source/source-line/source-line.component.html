@@ -49,6 +49,20 @@
         ></app-message>
       }
     }
+
+    @for (sco of mapping.scos; track $index) {
+      @if (scoHasOrigins(sco)) {
+        <app-origins
+         [scoId]=sco.id
+         [scoKind]=sco.kind
+         [scoText]=sco.text
+         [scoRange]=sco.range
+         [origins]=sco.origins
+         [line]="mapping.line.lineNumber"
+      ></app-origins>
+       }
+    }
+    
     @if (mapping.instructionSet) {
       <app-instruction-set
         [hidden]="!isExpanded"

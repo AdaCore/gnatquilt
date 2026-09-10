@@ -11,7 +11,7 @@ import {
   ViewEncapsulation,
   inject,
 } from '@angular/core';
-import { Mapping, Range } from '../../../interface/data.model';
+import { Mapping, Range, AnnotatedSCO } from '../../../interface/data.model';
 import { statusProperties, symbolToStat } from '../../ctx.service';
 import { Status } from '../../../models/app-enum';
 import {
@@ -25,6 +25,7 @@ import { ReplaySubject, Subscription } from 'rxjs';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MessageComponent } from './attached/message/message.component';
+import { OriginsComponent } from './attached/origins/origins.component';
 import { InstructionSetComponent } from './attached/instruction-set/instruction-set.component';
 import { AsyncPipe } from '@angular/common';
 
@@ -38,6 +39,7 @@ import { AsyncPipe } from '@angular/common';
     MatIcon,
     MatTooltip,
     MessageComponent,
+    OriginsComponent,
     InstructionSetComponent,
     AsyncPipe,
   ],
@@ -113,7 +115,7 @@ export class SourceLineComponent implements OnInit, AfterViewInit, OnDestroy {
     // Check if the current line is selected. As of now, only SCOs that were
     // not covered can be selected, so only consider lines that have coverage
     // violations.
-    if (this.mapping.coverage != '.' && this.mapping.coverage != '+') {
+    if (this.mapping.coverage != '.') {
       this.selectSubscription = this.selectSCOService
         .selectSCOEventListener()
         .subscribe((rng: Range) => {
@@ -220,12 +222,22 @@ export class SourceLineComponent implements OnInit, AfterViewInit, OnDestroy {
   hasAttached(): boolean {
     return (
       this.mapping.messages.length !== 0 ||
-      this.mapping.instructionSet !== undefined
+      this.mapping.instructionSet !== undefined ||
+      this.hasOrigins()
     );
   }
 
-  hasMessage(): boolean {
-    return this.mapping.messages.length !== 0;
+  hasOrigins(): boolean {
+    const scos: AnnotatedSCO[] = this.mapping.scos || [];
+    for (const sco of scos) {
+      if (sco.origins.length > 0) {
+        return true;
+      }
+    }
+  }
+
+  scoHasOrigins(sco: AnnotatedSCO): boolean {
+    return sco.origins.length > 0;
   }
 
   getLineno(): number {
