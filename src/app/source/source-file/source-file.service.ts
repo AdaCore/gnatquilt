@@ -131,7 +131,6 @@ export class ScoProperties {
  */
 function computeSco(mappings: Mapping[]): Map<number, ScoProperties> {
   const result: Map<number, ScoProperties> = new Map<number, ScoProperties>();
-
   for (const mapping of mappings) {
     const scos: AnnotatedSCO[] = mapping.scos || [];
     for (const sco of scos) {
@@ -174,7 +173,6 @@ export class SourceFileService {
     const route = this.route;
     const loadJSONService = this.loadJSONService;
     const reportService = this.reportService;
-
     // We have to wait for the report to load prior to loading the source
     // file.
     reportService
@@ -187,8 +185,7 @@ export class SourceFileService {
               loadJSONService.getJSON(paramMap.get('sourceName'))
             )
           )
-          .subscribe((data: AnnotatedSource) =>
-            this.source$.next(new AnnotatedSource(data))
+          .subscribe((data: AnnotatedSource) => this.source$.next(new AnnotatedSource(data))
           );
         this.scos = this.source.pipe(
           map((source: AnnotatedSource) => computeSco(source.mappings))
