@@ -264,10 +264,13 @@ export class SourceFileComponent implements OnInit, OnDestroy {
     return parseInt(str, 10);
   }
 
-  hasOrigins(mapping: Mapping): boolean {
-    const scos: AnnotatedSCO[] = mapping.scos || [];
+  hasOrigins(mapping: AnnotatedSCO[]): boolean {
+    const scos: AnnotatedSCO[] = mapping || [];
     for (const sco of scos) {      
-      if (sco.origins.length > 0) {
+       if (sco.origins.length > 0 ||
+        (sco.conditions !== undefined &&
+          sco.conditions.length > 0 &&
+          this.hasOrigins(sco.conditions))) {
         return true;
       }
     }
@@ -275,7 +278,7 @@ export class SourceFileComponent implements OnInit, OnDestroy {
 
   hasAttached(mapping: Mapping): boolean {
     return (
-      mapping.messages.length !== 0 || mapping.instructionSet !== undefined || this.hasOrigins(mapping)
+      mapping.messages.length !== 0 || mapping.instructionSet !== undefined || this.hasOrigins(mapping.scos)
     );
   }
 

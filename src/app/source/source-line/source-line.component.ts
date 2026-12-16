@@ -220,20 +220,24 @@ export class SourceLineComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   hasAttached(): boolean {
+    const scos: AnnotatedSCO[] = this.mapping.scos || [];
     return (
       this.mapping.messages.length !== 0 ||
       this.mapping.instructionSet !== undefined ||
-      this.hasOrigins()
+      this.hasOrigins(scos)
     );
   }
 
-  hasOrigins(): boolean {
-    const scos: AnnotatedSCO[] = this.mapping.scos || [];
-    for (const sco of scos) {
-      if (sco.origins.length > 0) {
+  hasOrigins(mapping: AnnotatedSCO[]): boolean {
+    for (const sco of mapping) {
+      if (sco.origins.length > 0 ||
+        (sco.conditions !== undefined &&
+          sco.conditions.length > 0 &&
+          this.hasOrigins(sco.conditions))) {
         return true;
       }
     }
+    return false;
   }
 
   scoHasOrigins(sco: AnnotatedSCO): boolean {

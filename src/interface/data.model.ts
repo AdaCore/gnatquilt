@@ -104,8 +104,14 @@ export interface ITrace {
   tag: string;
 }
 
+export interface IOriginFile {
+  id: string;
+  filename: string;
+}
+
 export interface IReport {
   coverageLevel: string;
   traces: ITrace[];
   sources: ISource[];
+  originFiles: IOriginFile[];
 }

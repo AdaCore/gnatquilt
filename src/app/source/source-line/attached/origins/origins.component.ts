@@ -15,6 +15,7 @@ import {
 } from '../../../source-file/source-file.service';
 import { Observable, take } from 'rxjs';
 import { MatTooltip } from '@angular/material/tooltip';
+import { ReportService, Trace } from '../../../../report.service';
 
 @Component({
   selector: 'app-origins, [app-origins]',
@@ -27,6 +28,7 @@ export class OriginsComponent implements OnInit {
   private selectSCOService = inject(SelectSCOService);
   private selectOriginsService = inject(SelectOriginsService);
   private changeDetectorRef = inject(ChangeDetectorRef);
+  private reportService = inject(ReportService);
 
   @Input() scoId: string;
   @Input() scoKind: string;
@@ -34,7 +36,24 @@ export class OriginsComponent implements OnInit {
   @Input() scoRange: Range;
   @Input() origins: string[];
   @Input() line: string;
+
+  originFiles$: Observable<Iterable<[string, string]>>;
+  solvedOrigins: string[];
   
+  solveOriginNames(): string[] {
+    let originFilenames: string[] = [];
+    for (const id of this.origins) {
+      this.originFiles$.pipe(take(1)).subscribe (associations => {
+        for (const [fileId, fileName] of associations) {
+          if (fileId == id) {
+            originFilenames.push (fileName);
+          }
+        }
+      })
+    }
+    return originFilenames;
+  }
+
   sco$: Observable<ScoProperties>;
   strLowOrUp = strLowOrUp;
 
@@ -63,6 +82,9 @@ export class OriginsComponent implements OnInit {
         }
         this.changeDetectorRef.markForCheck();
       });
+    const reportService = this.reportService;
+    this.originFiles$ = reportService.getOriginFiles();
+    this.solvedOrigins = this.solveOriginNames();
   }
 
   /* Hovering a tooltip triggers the change detection. This is a workaround for
