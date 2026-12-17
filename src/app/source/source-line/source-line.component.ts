@@ -230,9 +230,8 @@ export class SourceLineComponent implements OnInit, AfterViewInit, OnDestroy {
 
   hasOrigins(mapping: AnnotatedSCO[]): boolean {
     for (const sco of mapping) {
-      if (sco.origins.length > 0 ||
-        (sco.conditions !== undefined &&
-          sco.conditions.length > 0 &&
+      if (sco.origins !== undefined && sco.origins.length > 0 ||
+        (sco.conditions !== undefined && sco.conditions.length > 0 &&
           this.hasOrigins(sco.conditions))) {
         return true;
       }

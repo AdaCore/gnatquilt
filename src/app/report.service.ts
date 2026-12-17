@@ -48,6 +48,7 @@ export function computePercentages(
 export function computeAggregatedStats(
   aggregate: Enumerable[]
 ): [number, Record<Status, number>] {
+
   const total: number = aggregate
     .map((enumerable: Enumerable) => enumerable.total)
     .reduce(
@@ -287,6 +288,7 @@ export class Report extends Stats implements Enumerables, Enumerable {
       const project: Project = item[1];
       project.computeStats(new Set());
     }
+
     [this.total, this.stats] = computeAggregatedStats(
       Array.from(projects.values())
     );
@@ -328,6 +330,7 @@ export class Report extends Stats implements Enumerables, Enumerable {
 
   computeStats(levels: Set<string>): void {
     this.projects.forEach((project: Project) => project.computeStats(levels));
+
     [this.total, this.stats] = computeAggregatedStats(this.projects);
     this.statsPercent = computePercentages(this.total, this.getStats());
   }
