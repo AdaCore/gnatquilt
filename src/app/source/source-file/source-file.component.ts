@@ -267,13 +267,13 @@ export class SourceFileComponent implements OnInit, OnDestroy {
   hasOrigins(mapping: AnnotatedSCO[]): boolean {
     const scos: AnnotatedSCO[] = mapping || [];
     for (const sco of scos) {      
-       if (sco.origins.length > 0 ||
-        (sco.conditions !== undefined &&
-          sco.conditions.length > 0 &&
+       if (sco.origins !== undefined && sco.origins.length > 0 ||
+        (sco.conditions !== undefined && sco.conditions.length > 0 &&
           this.hasOrigins(sco.conditions))) {
         return true;
       }
     }
+    return false;
   }
 
   hasAttached(mapping: Mapping): boolean {
