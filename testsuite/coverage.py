@@ -86,9 +86,9 @@ def src_run(
         Run([main] + args)
 
 
-def coverage(project, level, extra_coverage_args=[], traces_dir=""):
+def coverage(mode, project, level, extra_coverage_args=[], traces_dir=""):
     # Produce a coverage report
-    trace_pattern = "*.srctrace"
+    trace_pattern = "*.trace" if is_bin_trace else "*.srctrace"
     trace_files = glob.glob(os.path.join(traces_dir, trace_pattern))
 
     Run(
@@ -168,4 +168,4 @@ def build_run_and_coverage(
                             extra_instr_args,
                             extra_gprbuild_args)
         src_run(mains)
-    coverage (project, level, extra_coverage_args)
+    coverage (mode, project, level, extra_coverage_args)

@@ -13,7 +13,7 @@ from webdriver import FirefoxDriver
 from selenium.webdriver.common.by import By
 
 with FirefoxDriver() as driver:
-   # build_run_and_coverage("src-traces", "p.gpr", "stmt+mcdc", ["obj/main"], extra_coverage_args=["--origins"])
+    mode = "src-traces"
     traces_dir = "traces"
     project = "p.gpr"
     level = "stmt+mcdc"
@@ -41,7 +41,7 @@ with FirefoxDriver() as driver:
     mv("main.srctrace", "traces/two.srctrace")
 
     # Run the coverage analysis with origins
-    coverage(project, level, extra_coverage_args, "traces")
+    coverage(mode, project, level, extra_coverage_args, "traces")
 
     # Check the report:
     driver.get("file://" + os.getcwd() + "/obj/index.html")
