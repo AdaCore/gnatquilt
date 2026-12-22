@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { injectWindowVirtualizer } from '@tanstack/angular-virtual';
-import { Mapping } from '../../../interface/data.model';
+import { Mapping, AnnotatedSCO } from '../../../interface/data.model';
 import {
   Ctx,
   CtxService,
@@ -29,6 +29,7 @@ import {
   SelectSCOService,
   SelectLineService,
   SelectMessageService,
+  SelectOriginsService,
   SearchService,
 } from './source-file.service';
 import { COLLAPSED_ROW_HEIGHT, RowHeights } from './row-heights';
@@ -60,6 +61,7 @@ type ScrollAlignment = 'start' | 'center' | 'end' | 'auto';
     SelectSCOService,
     SelectLineService,
     SelectMessageService,
+    SelectOriginsService,
     SearchService,
     // The collapsed height is a constructor argument, so the model cannot be
     // provided by class alone.
@@ -167,7 +169,7 @@ export class SourceFileComponent implements OnInit, OnDestroy {
 
       // Check if the user also selected a message, in which case we need to
       // expand the line message contents.
-      if (params['message']) {
+      if (params['message'] || params['origins']) {
         this.expandCollapseService.expandLine(this.selectedLine());
       }
 
@@ -262,9 +264,21 @@ export class SourceFileComponent implements OnInit, OnDestroy {
     return parseInt(str, 10);
   }
 
+  hasOrigins(mapping: AnnotatedSCO[]): boolean {
+    const scos: AnnotatedSCO[] = mapping || [];
+    for (const sco of scos) {      
+       if (sco.origins.length > 0 ||
+        (sco.conditions !== undefined &&
+          sco.conditions.length > 0 &&
+          this.hasOrigins(sco.conditions))) {
+        return true;
+      }
+    }
+  }
+
   hasAttached(mapping: Mapping): boolean {
     return (
-      mapping.messages.length !== 0 || mapping.instructionSet !== undefined
+      mapping.messages.length !== 0 || mapping.instructionSet !== undefined || this.hasOrigins(mapping.scos)
     );
   }
 

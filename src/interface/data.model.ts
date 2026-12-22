@@ -67,6 +67,7 @@ export interface AnnotatedSCO {
   kind: string;
   text: string;
   coverage: string;
+  origins: string[];
   range: Range;
   annotations: string[];
   // This is only defined when kind is "decision"
@@ -103,8 +104,14 @@ export interface ITrace {
   tag: string;
 }
 
+export interface IOriginFile {
+  id: string;
+  filename: string;
+}
+
 export interface IReport {
   coverageLevel: string;
   traces: ITrace[];
   sources: ISource[];
+  originFiles: IOriginFile[];
 }

@@ -1,6 +1,7 @@
 import { SourceLineComponent } from './source-line/source-line.component';
 import { SourceFileComponent } from './source-file/source-file.component';
 import { MessageComponent } from './source-line/attached/message/message.component';
+import { OriginsComponent } from './source-line/attached/origins/origins.component';
 import { InstructionSetComponent } from './source-line/attached/instruction-set/instruction-set.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -27,6 +28,7 @@ import { RouterModule } from '@angular/router';
     SourceFileComponent,
     SourceLineComponent,
     MessageComponent,
+    OriginsComponent,
     InstructionSetComponent,
   ],
   exports: [SourceFileComponent],
