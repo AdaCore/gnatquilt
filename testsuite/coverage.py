@@ -1,6 +1,8 @@
 from enum import Enum
 import glob
 
+import os
+
 from e3.main import Main
 from e3.os.process import Run
 
@@ -49,6 +51,59 @@ class Entities(Enum):
         return self.name
 
 
+def src_instr_and_build(
+    project,
+    level,
+    mains,
+    extra_instr_args=[],
+    extra_gprbuild_args=[],
+):
+    Run(
+        [
+            "gnatcov",
+            "instrument",
+            f"-P{project}",
+            f"--level={level}",
+        ]
+        + extra_instr_args
+    )
+    Run(
+        [
+            "gprbuild",
+            f"-P{project}",
+            "--src-subdirs=gnatcov-instr",
+            "--implicit-with=gnatcov_rts",
+        ]
+        + extra_gprbuild_args
+    )
+
+
+def src_run(
+    mains,
+    args=[],
+):
+    for main in mains:
+        Run([main] + args)
+
+
+def coverage(mode, project, level, extra_coverage_args=[], traces_dir=""):
+    # Produce a coverage report
+    trace_pattern = "*.trace" if mode == "bin-traces" else "*.srctrace"
+    trace_files = glob.glob(os.path.join(traces_dir, trace_pattern))
+
+    Run(
+        [
+            "gnatcov",
+            "coverage",
+            f"-P{project}",
+            f"--level={level}",
+            "--annotate=dhtml",
+        ]
+        + extra_coverage_args
+        + trace_files
+    )
+
+
 def build_run_and_coverage(
     mode,
     project,
@@ -74,12 +129,11 @@ def build_run_and_coverage(
             return []
         return some_list
 
-    is_bin_trace = mode == "bin-traces"
     extra_gprbuild_args = to_list(extra_gprbuild_args)
     extra_instr_args = to_list(extra_instr_args)
     extra_coverage_args = to_list(extra_coverage_args)
 
-    if is_bin_trace:
+    if mode == "bin-traces":
         Run(
             [
                 "gprbuild",
@@ -107,39 +161,10 @@ def build_run_and_coverage(
     else:
         # Instrument, build and run
         assert mode == "src-traces"
-        Run(
-            [
-                "gnatcov",
-                "instrument",
-                f"-P{project}",
-                f"--level={level}",
-            ]
-            + extra_instr_args
-        )
-        Run(
-            [
-                "gprbuild",
-                f"-P{project}",
-                "--src-subdirs=gnatcov-instr",
-                "--implicit-with=gnatcov_rts",
-            ]
-            + extra_gprbuild_args
-        )
-        for main in mains:
-            Run([main])
-
-    # Produce a coverage report
-    trace_pattern = "*.trace" if is_bin_trace else "*.srctrace"
-    trace_files = glob.glob(trace_pattern)
-
-    Run(
-        [
-            "gnatcov",
-            "coverage",
-            f"-P{project}",
-            f"--level={level}",
-            "--annotate=dhtml",
-        ]
-        + extra_coverage_args
-        + trace_files
-    )
+        src_instr_and_build(project,
+                            level,
+                            mains,
+                            extra_instr_args,
+                            extra_gprbuild_args)
+        src_run(mains)
+    coverage (mode, project, level, extra_coverage_args)

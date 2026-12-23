@@ -1,5 +1,5 @@
 import { Enumerable, Enumerables } from '../interface/report.model';
-import { EntityStats, IReport, ISource, ITrace } from '../interface/data.model';
+import { EntityStats, IReport, ISource, ITrace, IOriginFile } from '../interface/data.model';
 import { initStatus, Status } from '../models/app-enum';
 import { Injectable, inject } from '@angular/core';
 import { LoadJsonService } from './load-json.service';
@@ -48,6 +48,7 @@ export function computePercentages(
 export function computeAggregatedStats(
   aggregate: Enumerable[]
 ): [number, Record<Status, number>] {
+
   const total: number = aggregate
     .map((enumerable: Enumerable) => enumerable.total)
     .reduce(
@@ -272,6 +273,7 @@ export class Report extends Stats implements Enumerables, Enumerable {
   coverageLevel: string;
   total: number;
   traces: [string, Trace[]][];
+  originFiles: [string, string][];
 
   constructor(data: IReport) {
     super();
@@ -286,6 +288,7 @@ export class Report extends Stats implements Enumerables, Enumerable {
       const project: Project = item[1];
       project.computeStats(new Set());
     }
+
     [this.total, this.stats] = computeAggregatedStats(
       Array.from(projects.values())
     );
@@ -306,6 +309,13 @@ export class Report extends Stats implements Enumerables, Enumerable {
     // Do not directly use the map here, but store all the values in a
     // <key, value> Array to avoid subsequent issues with the change detection.
     this.traces = Array.from(tracesMap.entries());
+
+    this.originFiles = [];
+    if (data.originFiles !== undefined) {
+      Object.values(data.originFiles).forEach((originFile: IOriginFile) =>{
+        return this.originFiles.push([originFile.id, originFile.filename])}
+      );
+    }
   }
 
   getName: () => string = () => 'Total';
@@ -320,6 +330,7 @@ export class Report extends Stats implements Enumerables, Enumerable {
 
   computeStats(levels: Set<string>): void {
     this.projects.forEach((project: Project) => project.computeStats(levels));
+
     [this.total, this.stats] = computeAggregatedStats(this.projects);
     this.statsPercent = computePercentages(this.total, this.getStats());
   }
@@ -382,6 +393,10 @@ export class ReportService {
 
   getTraces(): Observable<Iterable<[string, Trace[]]>> {
     return this.report.pipe(map((report: Report) => report.traces));
+  }
+
+  getOriginFiles(): Observable<[string, string][]> {
+    return this.report.pipe(map((report: Report) => report.originFiles));
   }
 
   getLevelStats(): Set<string> {

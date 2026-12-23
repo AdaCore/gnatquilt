@@ -112,12 +112,14 @@ export class ScoProperties {
   text: string;
   range: Range;
   annotations: string[];
+  origins: string[];
 
-  constructor(kind: string, text: string, range: Range, annotations: string[]) {
+  constructor(kind: string, text: string, range: Range, annotations: string[], origins: string[]) {
     this.kind = kind;
     this.text = text;
     this.range = range;
     this.annotations = annotations;
+    this.origins = origins;
   }
 }
 
@@ -129,13 +131,12 @@ export class ScoProperties {
  */
 function computeSco(mappings: Mapping[]): Map<number, ScoProperties> {
   const result: Map<number, ScoProperties> = new Map<number, ScoProperties>();
-
   for (const mapping of mappings) {
     const scos: AnnotatedSCO[] = mapping.scos || [];
     for (const sco of scos) {
       result.set(
         Number(sco.id),
-        new ScoProperties(sco.kind, sco.text, sco.range, sco.annotations)
+        new ScoProperties(sco.kind, sco.text, sco.range, sco.annotations, sco.origins)
       );
       if (sco.kind == 'decision') {
         for (const condition of sco.conditions) {
@@ -145,7 +146,8 @@ function computeSco(mappings: Mapping[]): Map<number, ScoProperties> {
               'condition',
               condition.text,
               condition.range,
-              condition.annotations
+              condition.annotations,
+              condition.origins
             )
           );
         }
@@ -171,7 +173,6 @@ export class SourceFileService {
     const route = this.route;
     const loadJSONService = this.loadJSONService;
     const reportService = this.reportService;
-
     // We have to wait for the report to load prior to loading the source
     // file.
     reportService
@@ -184,8 +185,7 @@ export class SourceFileService {
               loadJSONService.getJSON(paramMap.get('sourceName'))
             )
           )
-          .subscribe((data: AnnotatedSource) =>
-            this.source$.next(new AnnotatedSource(data))
+          .subscribe((data: AnnotatedSource) => this.source$.next(new AnnotatedSource(data))
           );
         this.scos = this.source.pipe(
           map((source: AnnotatedSource) => computeSco(source.mappings))
@@ -393,6 +393,42 @@ export class SelectMessageService {
 
   selectMessageEventListener(): Observable<[string, string]> {
     return this.selectMessageEvent.asObservable();
+  }
+}
+
+@Injectable()
+export class SelectOriginsService {
+  private _route = inject(ActivatedRoute);
+  private _router = inject(Router);
+
+  private selectOriginsEvent = new BehaviorSubject<[string, string[]]>([
+    '-1',
+    ['-1'],
+  ]);
+
+  constructor() {
+    // Subscribe to URL parameter changes
+    this._route.queryParams.subscribe((params: Params) => {
+      this.selectOriginsEvent.next([params['line'], params['origins']]);
+    });
+  }
+
+  emitSelectOriginsEvent(scoId: string, scoKind: string, scoText: string, scoRange: Range, origins: string[], line: string) {
+    this._router.navigate([], {
+      relativeTo: this._route,
+      queryParams: {
+        line: line,
+        origins: origins,
+      },
+      queryParamsHandling: 'merge',
+      // preserve the existing query params in the route
+      skipLocationChange: false,
+      // do not trigger navigation
+    });
+  }
+
+  selectOriginsEventListener(): Observable<[string, string[]]> {
+    return this.selectOriginsEvent.asObservable();
   }
 }
 
